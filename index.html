@@ -463,6 +463,21 @@ const route=()=>{const h=location.hash;show(h==='#experience'||h==='#work'?'work
 document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.view;show(v);
   try{history.replaceState(null,'','#'+(v==='work'?'experience':v));}catch(err){}}));
 addEventListener('hashchange',route);route();
+/* end of Experience: one more scroll, swipe or key press past the last section opens Contact.
+   A gesture only counts if it starts after the page has settled at the bottom, so the momentum
+   that carries you onto the last section doesn't fling you straight past it. */
+{const atEnd=()=>wk.scrollTop+wk.clientHeight>=wk.scrollHeight-4;
+ let endSince=0,lastWheel=0,gestureOk=false,acc=0,tY=null;
+ const toContact=()=>{if(cur!=='work'||busy)return;show('contact');try{history.replaceState(null,'','#contact');}catch(err){}};
+ wk.addEventListener('scroll',()=>{if(atEnd()){if(!endSince)endSince=performance.now();}else endSince=0;},{passive:true});
+ const settled=()=>atEnd()&&endSince&&performance.now()-endSince>450;
+ wk.addEventListener('wheel',e=>{const now=performance.now();
+   if(now-lastWheel>220){gestureOk=settled();acc=0;}lastWheel=now;
+   if(gestureOk&&e.deltaY>0){acc+=e.deltaY;if(acc>60){gestureOk=false;toContact();}}},{passive:true});
+ wk.addEventListener('touchstart',e=>{tY=settled()?e.touches[0].clientY:null;},{passive:true});
+ wk.addEventListener('touchmove',e=>{if(tY!==null&&tY-e.touches[0].clientY>70){tY=null;toContact();}},{passive:true});
+ wk.addEventListener('touchend',()=>{tY=null;},{passive:true});
+ addEventListener('keydown',e=>{if(cur==='work'&&settled()&&['ArrowDown','PageDown',' ','End'].includes(e.key)&&!e.target.closest('input,textarea,button'))toContact();});}
 /* contact form: composes the note in the visitor's own email app (mailto), so no third party handles it.
    The address is assembled here rather than written out, to keep it away from simple scrapers. */
 const cf=document.getElementById('cform'),cfs=document.getElementById('cf-status');
