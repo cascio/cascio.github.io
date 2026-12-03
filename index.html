@@ -142,6 +142,60 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 @media(max-width:600px){.creds{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.role{grid-template-columns:minmax(0,1fr)}.role .when{padding-top:0}}
 @media(max-width:600px){body{font-size:17px}header{padding:16px 20px}.mark{font-size:23px;white-space:nowrap}nav{gap:0}nav a{padding:10px 8px}main{padding-bottom:16vh}}
+
+/* ===== Liquid glass ===== */
+:root{--glass-tint:rgba(236,243,222,.06);--glass-edge:rgba(236,243,222,.38);--glass-blur:blur(3px) saturate(150%) brightness(1.1)}
+.lg{position:relative;isolation:isolate;background:linear-gradient(155deg,rgba(236,243,222,.08),rgba(236,243,222,0) 45%,rgba(196,222,160,.04));
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.18),inset 1px 0 0 rgba(255,255,255,.08),
+    0 10px 30px -14px rgba(5,14,8,.45),0 2px 6px -2px rgba(5,14,8,.25)}
+/* bright rim: a gradient border painted only on the edge */
+.lg::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+  background:linear-gradient(140deg,var(--glass-edge),rgba(236,243,222,.06) 35%,rgba(236,243,222,.04) 65%,rgba(196,222,160,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* specular glare that follows the pointer */
+.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--glare,0);transition:opacity .4s ease;
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%),rgba(236,243,222,.18),transparent 70%)}
+.lg:hover{--glare:1}
+/* KPI bar: one connected glass bar, cells split by soft light hairlines */
+.figs.lg{gap:0;border:0;border-radius:22px;overflow:hidden}
+.figs.lg::before{z-index:2}
+.figs div{background:none;padding:22px 20px 20px;position:relative}
+.figs div+div::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:1px;
+  background:linear-gradient(transparent,rgba(236,243,222,.28),transparent)}
+.figs b{text-shadow:0 1px 12px rgba(196,222,160,.25)}
+.figs span{opacity:.88}
+@media(max-width:900px){.figs div:nth-child(3)::before{display:none}
+  .figs div:nth-child(n+3)::after{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(236,243,222,.24),transparent)}}
+@media(max-width:600px){.figs.lg{border-radius:18px}.figs div{padding:18px 16px}}
+/* Contact form: glass fields and a glass-rimmed button */
+.cform input.lg,.cform textarea.lg{border:0;border-radius:16px;padding:14px 16px;
+  background:linear-gradient(155deg,rgba(236,243,222,.07),rgba(236,243,222,0) 50%,rgba(196,222,160,.04));
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:box-shadow .3s ease,background .3s ease}
+.cform input.lg::placeholder,.cform textarea.lg::placeholder{color:rgba(236,243,222,.45)}
+.cform .field{position:relative;border-radius:16px;display:block}
+.cform .field::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+  background:linear-gradient(140deg,var(--glass-edge),rgba(236,243,222,.06) 35%,rgba(236,243,222,.04) 65%,rgba(196,222,160,.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .3s}
+.cform .field textarea{display:block;width:100%;box-sizing:border-box}
+.cform .field input{width:100%;box-sizing:border-box}
+.cform input.lg:focus,.cform textarea.lg:focus{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 4px rgba(196,222,160,.16),0 10px 30px -12px rgba(5,14,8,.6);
+  background:linear-gradient(155deg,rgba(236,243,222,.16),rgba(236,243,222,.05) 50%,rgba(196,222,160,.1))}
+.cform .bad{box-shadow:0 0 0 1px #e9a3a3 inset!important}
+#cf-send.lg{color:var(--deep);border-radius:9999px;
+  background:linear-gradient(160deg,rgba(214,234,184,.95),rgba(196,222,160,.82) 55%,rgba(150,184,128,.85));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 4px rgba(28,46,34,.25),0 10px 24px -10px rgba(5,14,8,.7);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+#cf-send.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(28,46,34,.25),0 14px 28px -10px rgba(5,14,8,.75)}
+
+/* Tune button: same clear glass, replacing the solid dark pill */
+.tune .opener.lg,.tune .x.lg{background:linear-gradient(155deg,rgba(236,243,222,.1),rgba(236,243,222,.01) 50%,rgba(196,222,160,.05));border:0;
+  color:var(--cream);transition:opacity .35s ease,transform .35s ease,box-shadow .3s}
+.tune .opener.lg{position:relative}.tune.open .opener.lg{position:absolute}
+.tune .opener.lg:hover,.tune .x.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -12px rgba(5,14,8,.55)}
+@media(prefers-reduced-transparency:reduce){.lg,.cform input.lg,.cform textarea.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(38,62,47,.95)}}
+@media(prefers-reduced-motion:reduce){#cf-send.lg{transition:none;transform:none}}
 </style>
 </head>
 <body>
@@ -167,7 +221,7 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
   <div class="pg" data-label="Overview">
   <h2 id="work-title">Experience</h2>
   <p class="intro">Fifteen years at Skidmore, Owings &amp; Merrill, from engineering towers and train stations to building the firm's R&amp;D program and helping launch its corporate venture company.</p>
-  <div class="figs">
+  <div class="figs lg">
     <div><b>40+</b><span>corporate venture initiatives</span></div>
     <div><b>18+</b><span>revenue-producing products</span></div>
     <div><b>14+</b><span>international patents managed</span></div>
@@ -224,14 +278,14 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
   <form class="cform" id="cform" novalidate>
     <h2 id="contact-title">Contact</h2>
     <p class="intro">Have a project, a startup, or an idea at the edge of building and technology? Write a note and it will open in your email app, ready to send.</p>
-    <label>Name<input name="name" id="cf-name" autocomplete="name" required></label>
-    <label>Message<textarea name="message" id="cf-msg" rows="5" required></textarea></label>
-    <div class="crow"><button type="submit" id="cf-send">Open in my email</button><p class="cstatus" id="cf-status" role="status"></p></div>
+    <label>Name<span class="field"><input class="lg" name="name" id="cf-name" autocomplete="name" placeholder="Your name" required></span></label>
+    <label>Message<span class="field"><textarea class="lg" name="message" id="cf-msg" rows="5" placeholder="What are you working on?" required></textarea></span></label>
+    <div class="crow"><button type="submit" id="cf-send" class="lg">Open in my email</button><p class="cstatus" id="cf-status" role="status"></p></div>
   </form>
 </section>
 <nav class="dots" aria-label="Work sections"></nav>
 <div class="tune" id="tune">
-  <button class="opener" id="tuneOpen" type="button" aria-expanded="false" aria-controls="tunePanel">Tune the painting</button>
+  <button class="opener lg" id="tuneOpen" type="button" aria-expanded="false" aria-controls="tunePanel">Tune the painting</button>
   <div class="panel" id="tunePanel" role="dialog" aria-label="Painting controls">
     <label>Speed <input id="speed" type="range" min="0" max="3" step="0.05" value="1"><output for="speed"></output></label>
     <label>Warp <input id="warp" type="range" min="0.5" max="8" step="0.1" value="4.6"><output for="warp"></output></label>
@@ -243,7 +297,7 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
     <div class="row"><button id="regen" type="button" title="Paint a new variation with the same settings">Repaint</button><button id="copy" class="ghost" type="button" title="Copy these settings to the clipboard">Copy settings</button></div>
     <p class="note" id="msg" aria-live="polite"></p>
   </div>
-  <button class="x" id="tuneClose" type="button" aria-label="Close painting controls">&times;</button>
+  <button class="x lg" id="tuneClose" type="button" aria-label="Close painting controls">&times;</button>
 </div>
 <script>
 {
@@ -433,6 +487,11 @@ document.getElementById('copy').addEventListener('click',async()=>{
   const msg=document.getElementById('msg');
   try{await navigator.clipboard.writeText(txt);msg.textContent='Copied: '+txt;}catch(e){msg.textContent=txt;}});
 }
+</script>
+<script>
+/* liquid glass: move the specular glare with the pointer */
+addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.lg');if(!el)return;const r=el.getBoundingClientRect();
+  el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');},{passive:true});
 </script>
 </body>
 </html>
