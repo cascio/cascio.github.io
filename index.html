@@ -167,14 +167,14 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 @media(max-width:600px){body{font-size:17px}header{padding:16px 20px}.mark{font-size:23px;white-space:nowrap}nav{gap:0}nav a{padding:10px 8px}main{padding-bottom:16vh}}
 
 /* ===== Liquid glass ===== */
-:root{--glass-tint:rgba(236,243,222,.06);--glass-edge:rgba(236,243,222,.38);--glass-blur:blur(3px)}
+:root{--glass-tint:rgba(236,243,222,.06);--glass-edge:rgba(236,243,222,.26);--glass-blur:blur(3px)}
 .lg{position:relative;isolation:isolate;background:linear-gradient(155deg,rgba(236,243,222,.08),rgba(236,243,222,0) 45%,rgba(196,222,160,.04)),rgba(236,243,222,.03);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.18),inset 1px 0 0 rgba(255,255,255,.08),
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.12),
     0 10px 30px -14px rgba(5,14,8,.45),0 2px 6px -2px rgba(5,14,8,.25)}
 /* bright rim: a gradient border painted only on the edge */
 .lg::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
-  background:linear-gradient(140deg,var(--glass-edge),rgba(236,243,222,.06) 35%,rgba(236,243,222,.04) 65%,rgba(196,222,160,.3));
+  background:linear-gradient(140deg,var(--glass-edge),rgba(236,243,222,.03) 30%,rgba(236,243,222,.02) 70%,rgba(196,222,160,.1));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 /* specular glare that follows the pointer */
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--glare,0);transition:opacity .4s ease;
@@ -199,7 +199,7 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 .cform input.lg::placeholder,.cform textarea.lg::placeholder{color:rgba(236,243,222,.45)}
 .cform .field{position:relative;border-radius:16px;display:block}
 .cform .field::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
-  background:linear-gradient(140deg,var(--glass-edge),rgba(236,243,222,.06) 35%,rgba(236,243,222,.04) 65%,rgba(196,222,160,.3));
+  background:linear-gradient(140deg,var(--glass-edge),rgba(236,243,222,.03) 30%,rgba(236,243,222,.02) 70%,rgba(196,222,160,.1));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:opacity .3s}
 .cform .field textarea{display:block;width:100%;box-sizing:border-box}
 .cform .field input{width:100%;box-sizing:border-box}
@@ -216,7 +216,13 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 .tune .opener.lg,.tune .x.lg{background:linear-gradient(155deg,rgba(236,243,222,.1),rgba(236,243,222,.01) 50%,rgba(196,222,160,.05));border:0;
   color:var(--cream);transition:opacity .35s ease,transform .35s ease,box-shadow .3s}
 .tune .opener.lg{position:relative}.tune.open .opener.lg{position:absolute}
-.tune .opener.lg:hover,.tune .x.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -12px rgba(5,14,8,.55)}
+/* Tune panel: clear glass too, with a light dark wash so the sliders read over bright paint.
+   Name and intro fade out while it's open, so no text shows through and the painting is in full view */
+.panel.lg{position:absolute;border:0;border-radius:20px;
+  background:linear-gradient(155deg,rgba(236,243,222,.08),rgba(236,243,222,0) 45%,rgba(196,222,160,.04)),rgba(20,34,25,.22)}
+.panel.lg label{text-shadow:0 1px 8px rgba(10,20,14,.7)}
+main>*{transition:opacity .4s ease}body.tuning main>*{opacity:0}
+.tune .opener.lg:hover,.tune .x.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 12px 30px -12px rgba(5,14,8,.55)}
 @media(prefers-reduced-transparency:reduce){.lg,.cform input.lg,.cform textarea.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(38,62,47,.95)}}
 @media(prefers-reduced-motion:reduce){#cf-send.lg{transition:none;transform:none}}
 /* pulsing arrows by the section dots: up on the first section (back to Home), down on the last (on to Contact) */
@@ -336,7 +342,7 @@ main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(5
 <nav class="dots" aria-label="Work sections"></nav>
 <div class="tune" id="tune">
   <button class="opener lg" id="tuneOpen" type="button" aria-expanded="false" aria-controls="tunePanel">Tune the painting</button>
-  <div class="panel" id="tunePanel" role="dialog" aria-label="Painting controls">
+  <div class="panel lg" id="tunePanel" role="dialog" aria-label="Painting controls">
     <label>Speed <input id="speed" type="range" min="0" max="3" step="0.05" value="1"><output for="speed"></output></label>
     <label>Warp <input id="warp" type="range" min="0.5" max="8" step="0.1" value="4.6"><output for="warp"></output></label>
     <label>Scale <input id="scale" type="range" min="0.6" max="5" step="0.1" value="1.8"><output for="scale"></output></label>
@@ -495,7 +501,7 @@ if('IntersectionObserver' in window){wk.classList.add('reveal');
 const ct=document.getElementById('contact');
 const views={home:document.querySelector('main'),work:wk,contact:ct};
 let landEnd=false;
-const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
+const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.body.classList.remove('tuning');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
 /* dissolve: a view melts through warped noise (like the painting) as it fades */
 const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,110],[hdr,'fx-nav',40]];if(v==='work')parts.push([dots,'fx-dots',30]);
   parts.forEach(([,id])=>document.getElementById(id).querySelector('feTurbulence').setAttribute('seed',1+Math.floor(Math.random()*99)));
@@ -590,7 +596,7 @@ const out=id=>document.querySelector(`output[for=${id}]`);
   const set=()=>{S[id]=parseFloat(el.value);out(id).textContent=S[id].toFixed(['light','fold','shimmer','breathe'].includes(id)?2:1);};
   el.addEventListener('input',set);set();});
 const tune=document.getElementById('tune'),tOpen=document.getElementById('tuneOpen'),tClose=document.getElementById('tuneClose');
-const setTune=o=>{tune.classList.toggle('open',o);tOpen.setAttribute('aria-expanded',o);(o?tClose:tOpen).focus({preventScroll:true});};
+const setTune=o=>{tune.classList.toggle('open',o);document.body.classList.toggle('tuning',o);tOpen.setAttribute('aria-expanded',o);(o?tClose:tOpen).focus({preventScroll:true});};
 tOpen.addEventListener('click',()=>setTune(true));tClose.addEventListener('click',()=>setTune(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tune.classList.contains('open'))setTune(false);});
 document.getElementById('regen').addEventListener('click',()=>{S.seed=Math.random()*100;});
