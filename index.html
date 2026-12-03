@@ -221,7 +221,6 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 .panel.lg{position:absolute;border:0;border-radius:20px;
   background:linear-gradient(155deg,rgba(236,243,222,.08),rgba(236,243,222,0) 45%,rgba(196,222,160,.04)),rgba(20,34,25,.22)}
 .panel.lg label{text-shadow:0 1px 8px rgba(10,20,14,.7)}
-main>*{transition:opacity .4s ease}body.tuning main>*{opacity:0}
 .tune .opener.lg:hover,.tune .x.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 12px 30px -12px rgba(5,14,8,.55)}
 @media(prefers-reduced-transparency:reduce){.lg,.cform input.lg,.cform textarea.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(38,62,47,.95)}}
 @media(prefers-reduced-motion:reduce){#cf-send.lg{transition:none;transform:none}}
@@ -501,7 +500,8 @@ if('IntersectionObserver' in window){wk.classList.add('reveal');
 const ct=document.getElementById('contact');
 const views={home:document.querySelector('main'),work:wk,contact:ct};
 let landEnd=false;
-const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.body.classList.remove('tuning');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
+let tuneX=0,tuneRAF=0;
+const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');cancelAnimationFrame(tuneRAF);tuneX=0;hdr.style.visibility='';views.home.style.visibility='';document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
 /* dissolve: a view melts through warped noise (like the painting) as it fades */
 const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,110],[hdr,'fx-nav',40]];if(v==='work')parts.push([dots,'fx-dots',30]);
   parts.forEach(([,id])=>document.getElementById(id).querySelector('feTurbulence').setAttribute('seed',1+Math.floor(Math.random()*99)));
@@ -523,7 +523,7 @@ const show=async v=>{want=v;if(busy)return;
   if(cur===null||reduce.matches){cur=v;swap(v);for(const el of [...Object.values(views),hdr,dots]){el.style.opacity='';el.style.filter='';}return;}
   busy=true;
   while(want!==cur){const next=want;
-    glassOff();await melt(cur,0,1,750);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
+    glassOff();const f0=cur==='home'?(cancelAnimationFrame(tuneRAF),tuneX):0;await melt(cur,f0,1,750*(1-f0)+1);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
   glassIn();
   busy=false;};
 const route=()=>{const h=location.hash;show(h==='#experience'||h==='#work'?'work':h==='#contact'?'contact':'home');};
@@ -596,7 +596,15 @@ const out=id=>document.querySelector(`output[for=${id}]`);
   const set=()=>{S[id]=parseFloat(el.value);out(id).textContent=S[id].toFixed(['light','fold','shimmer','breathe'].includes(id)?2:1);};
   el.addEventListener('input',set);set();});
 const tune=document.getElementById('tune'),tOpen=document.getElementById('tuneOpen'),tClose=document.getElementById('tuneClose');
-const setTune=o=>{tune.classList.toggle('open',o);document.body.classList.toggle('tuning',o);tOpen.setAttribute('aria-expanded',o);(o?tClose:tOpen).focus({preventScroll:true});};
+/* opening Tune dissolves the name, intro and nav away with the same melt as a page change, and back on close */
+const tuneMelt=to=>{cancelAnimationFrame(tuneRAF);if(reduce.matches){tuneX=to;}
+  const parts=[[views.home,'fx-home',110],[hdr,'fx-nav',40]],from=tuneX,dur=to>from?750:1150;
+  if(to>from)parts.forEach(([,id])=>document.getElementById(id).querySelector('feTurbulence').setAttribute('seed',1+Math.floor(Math.random()*99)));
+  const t0=performance.now();const step=now=>{const k=dur&&from!==to?Math.min((now-t0)/(dur*Math.abs(to-from)),1):1,e=k<.5?2*k*k:1-((-2*k+2)**2)/2,x=from+(to-from)*e;tuneX=x;
+    for(const [el,id,amp] of parts){el.style.opacity=x>0?1-x:'';document.getElementById(id).querySelector('feDisplacementMap').setAttribute('scale',(x*amp).toFixed(1));
+      el.style.filter=x>.002?fx(id,(x*4).toFixed(2)):'';el.style.visibility=x>=1?'hidden':'';}
+    tuneRAF=k<1?requestAnimationFrame(step):0;};tuneRAF=requestAnimationFrame(step);};
+const setTune=o=>{const was=tune.classList.contains('open');tune.classList.toggle('open',o);if(o!==was&&cur==='home')tuneMelt(o?1:0);tOpen.setAttribute('aria-expanded',o);(o?tClose:tOpen).focus({preventScroll:true});};
 tOpen.addEventListener('click',()=>setTune(true));tClose.addEventListener('click',()=>setTune(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tune.classList.contains('open'))setTune(false);});
 document.getElementById('regen').addEventListener('click',()=>{S.seed=Math.random()*100;});
