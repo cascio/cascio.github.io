@@ -262,8 +262,8 @@ void main(){
  for(int i=0;i<16;i++){vec4 k=tp[i];if(k.z<.002)continue;
   vec2 cc=(k.xy-.5*r)/min(r.x,r.y)*scale+seed;vec2 d=uv-cc;float rr=k.w*scale;
   float w=k.z*exp(-dot(d,d)/(rr*rr));
-  disp+=w*(-tv[i]*scale*.22+vec2(-d.y,d.x)*1.3+d*.45);glow+=w;}
- uv+=disp*.4;
+  disp+=w*(-tv[i]*scale*.22+vec2(-d.y,d.x)*.5+d*.45);glow+=w;}
+ uv+=disp*.25;
  float T=t*.035;
  /* breathing: the painting slowly inhales and exhales, in scale and in warp */
  float br=sin(t*.21),br2=sin(t*.157+1.3);
@@ -303,7 +303,7 @@ if(gl){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
   const U={};['r','t','seed','warp','scale','light','fold','shimmer','breathe','tp','tv'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
-  /* touch and mouse influence: up to 16 splats; held points grow with time and pressure, moving points
+  /* touch and mouse influence: up to 16 splats; held points settle to a gentle fixed strength, moving points
      leave a trail whose strength follows their speed, and everything relaxes back after release */
   const N=16,sp=Array.from({length:N},()=>({x:0,y:0,s:0,r:.16,vx:0,vy:0,held:false})),TP=new Float32Array(N*4),TV=new Float32Array(N*2);
   let si=0;const live=new Map();
@@ -332,7 +332,7 @@ if(gl){
   addEventListener('mouseup',()=>{if(isMouse()){pUp('m');}},opt);
   document.addEventListener('mouseleave',()=>pUp('m'),opt);
   const stepSplats=dt=>{const W=cv.width/innerWidth,H=cv.height/innerHeight;
-    sp.forEach((k,i)=>{if(k.held){k.s+=(1.5-k.s)*Math.min(dt*.9,1);k.r+=(.24-k.r)*Math.min(dt*.5,1);}
+    sp.forEach((k,i)=>{if(k.held){k.s+=(.6-k.s)*Math.min(dt*.9,1);}
       else k.s*=Math.exp(-dt/.85);
       k.vx*=Math.exp(-dt/.7);k.vy*=Math.exp(-dt/.7);if(k.s<.002)k.s=0;
       TP[i*4]=k.x*W;TP[i*4+1]=(innerHeight-k.y)*H;TP[i*4+2]=k.s;TP[i*4+3]=k.r;TV[i*2]=k.vx;TV[i*2+1]=k.vy;});
