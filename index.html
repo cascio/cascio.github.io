@@ -517,6 +517,7 @@ addEventListener('hashchange',route);route();
    landEnd=dir<0;readyAt=performance.now()+2100;show(v);try{history.replaceState(null,'',hashOf[v]);}catch(err){}};
  upA.addEventListener('click',()=>go(-1,true));dnA.addEventListener('click',()=>go(1,true));
  new MutationObserver(()=>requestAnimationFrame(arrows)).observe(document.body,{attributes:true,attributeFilter:['class']});
+ arrows();
  /* Home: a quick, mostly vertical upward flick moves on to Experience; slower or wandering strokes just paint */
  let hs=null;
  addEventListener('touchstart',e=>{hs=cur==='home'&&e.touches.length===1&&!skip(e.target)&&!(e.target.closest&&e.target.closest('header'))
