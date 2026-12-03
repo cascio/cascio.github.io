@@ -238,6 +238,8 @@ body.work header.over::before{opacity:var(--nav-in,1)}
 main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(52px,10vw,148px)));
   padding-top:max(88px,calc(33.333svh - .49*clamp(52px,10vw,148px)))}
 .projects b .nw{white-space:nowrap;font-size:inherit;color:inherit}
+/* desktop: project names never wrap; columns size to the longest name and may run past the paragraph width */
+@media(min-width:901px){.role ul.projects{grid-template-columns:repeat(2,max-content);max-width:none}.projects b{white-space:nowrap}}
 </style>
 </head>
 <body>
