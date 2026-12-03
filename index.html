@@ -234,6 +234,9 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 body.work header.over::before{opacity:var(--nav-in,1)}
 @media(prefers-reduced-transparency:reduce){header::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,46,34,.92)}}
+/* rule of thirds: the name sits on the upper third line, tagline below; never tucked under the nav */
+main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(52px,10vw,148px)));
+  padding-top:max(88px,calc(33.333svh - .49*clamp(52px,10vw,148px)))}
 </style>
 </head>
 <body>
