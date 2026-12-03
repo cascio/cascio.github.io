@@ -481,7 +481,7 @@ const paintNav=()=>{navX+=(navT-navX)*.12;if(Math.abs(navT-navX)<.004)navX=navT;
   hin.style.filter=navX>.004?fx('fx-scroll',(navX*4).toFixed(2)):'';hin.classList.toggle('gone',navX>.6);
   navRAF=navX!==navT?requestAnimationFrame(paintNav):0;};
 const setNav=t=>{if(reduce.matches){navX=t;navT=t;}navT=t;if(!navRAF)navRAF=requestAnimationFrame(paintNav);};
-wk.addEventListener('scroll',()=>{if(needsRepaint){needsRepaint=false;const w=wk.querySelector('.wrap');w.style.transform='translateZ(0)';w.style.opacity='.999';requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.transform='';w.style.opacity='';}));}const y=wk.scrollTop,dy=y-lastY;lastY=y;
+wk.addEventListener('scroll',()=>{if(needsRepaint){needsRepaint=false;const w=wk.querySelector('.wrap');w.style.transform='translateZ(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.transform='';}));}const y=wk.scrollTop,dy=y-lastY;lastY=y;
   /* nav returns on the last section, where people decide where to go next */
   const end=y+wk.clientHeight>=wk.scrollHeight-wk.clientHeight*.4;hdr.classList.toggle('over',y>=80);
   if(y<80||end)setNav(0);else if(dy>2)setNav(1);else if(dy<-6)setNav(0);},{passive:true});
@@ -504,12 +504,22 @@ const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,11
     for(const [el,id,amp] of parts){el.style.opacity=1-x;document.getElementById(id).querySelector('feDisplacementMap').setAttribute('scale',(x*amp).toFixed(1));
       el.style.filter=x>.002?fx(id,(x*4).toFixed(2)):'';}
     if(k<1)requestAnimationFrame(step);else done();};requestAnimationFrame(step);});
+/* while a page dissolves, its fade and warp stop the glass from seeing the painting behind it
+   (browsers only blur what's behind once no parent is faded or filtered). So the glass holds a plain
+   state through the dissolve and eases its blur in afterwards, instead of snapping on at the end */
+const glassEls=[...document.querySelectorAll('.lg')];let glassRAF=0;
+const glassSet=v=>glassEls.forEach(el=>{el.style.webkitBackdropFilter=el.style.backdropFilter=v;});
+const glassOff=()=>{cancelAnimationFrame(glassRAF);glassSet('blur(0px) saturate(100%) brightness(1)');};
+const glassIn=()=>{const t0=performance.now();const step=now=>{const k=Math.min((now-t0)/700,1),e=1-(1-k)**3;
+  glassSet(k<1?`blur(${(3*e).toFixed(2)}px) saturate(${(100+50*e).toFixed(1)}%) brightness(${(1+.1*e).toFixed(3)})`:'');
+  glassRAF=k<1?requestAnimationFrame(step):0;};glassRAF=requestAnimationFrame(step);};
 let cur=null,want=null,busy=false;
 const show=async v=>{want=v;if(busy)return;
   if(cur===null||reduce.matches){cur=v;swap(v);for(const el of [...Object.values(views),hdr,dots]){el.style.opacity='';el.style.filter='';}return;}
   busy=true;
   while(want!==cur){const next=want;
-    await melt(cur,0,1,750);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
+    glassOff();await melt(cur,0,1,750);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
+  glassIn();
   busy=false;};
 const route=()=>{const h=location.hash;show(h==='#experience'||h==='#work'?'work':h==='#contact'?'contact':'home');};
 document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.view;show(v);
