@@ -113,6 +113,11 @@ body.work .dots{display:flex}
 .projects b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:21px;color:var(--cream)}
 .projects span{font-size:16px;color:var(--sage)}
 @media(max-width:600px){.role ul.projects{grid-template-columns:minmax(0,1fr)}}
+.role li a{color:inherit;text-decoration:underline;text-decoration-color:rgba(196,222,160,.45);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .2s,color .2s}
+.role li a:hover,.role li a:focus-visible{color:var(--leaf);text-decoration-color:currentColor;outline:none}
+.role ul.projects a{display:block;text-decoration:none}.role ul.projects a:hover b,.role ul.projects a:focus-visible b{color:var(--leaf)}
+.projects b i{font-style:normal;font-size:.7em;margin-left:.3em;color:var(--sage);vertical-align:.15em}
+.role ul.projects a:focus-visible{outline:2px solid var(--leaf);outline-offset:4px;border-radius:4px}
 #contact{position:fixed;inset:0;z-index:2;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:96px max(5vw,20px) 88px}
 #contact[hidden]{display:none}
 .cform{width:min(560px,100%);display:grid;gap:16px;margin:auto 0}
@@ -188,7 +193,7 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
       <ul>
         <li>Set up R+I's business processes, budget frameworks and governance at its 2020 launch.</li>
         <li>Built the idea submission and Special Project review platform and supported the new-hire research program, helping staff across the firm generate 500+ ideas and 118+ Special Projects.</li>
-        <li>Managed SOM's global exhibition program, leading cross-functional teams delivering exhibitions in London, Venice, Milan, Madrid, Xiamen, Hong Kong, New York, Dubai, Paris, Munich and Ankara.</li>
+        <li>Managed SOM's global exhibition program, leading cross-functional teams delivering exhibitions in <a href="https://www.som.com/story/anatomy-of-structure-robotics-and-digital-fabrication/" target="_blank" rel="noopener">London</a>, Venice (<a href="https://www.som.com/news/moon-village-opens-at-la-biennale-architettura-2021/" target="_blank" rel="noopener" aria-label="Venice 2021">2021</a>, <a href="https://www.som.com/story/angelus-novus-vault-palazzo-mora-venice/" target="_blank" rel="noopener" aria-label="Venice 2023">2023</a>), Chicago (<a href="https://www.som.com/story/splam/" target="_blank" rel="noopener" aria-label="Chicago 2021">2021</a>, <a href="https://www.som.com/story/bio-block-spiral-on-display-at-2023-chicago-architecture-biennial/" target="_blank" rel="noopener" aria-label="Chicago 2023">2023</a>, <a href="https://www.som.com/news/2025-biennial/" target="_blank" rel="noopener" aria-label="Chicago 2025">2025</a>), <a href="https://www.som.com/story/decalogue-for-space-architecture/" target="_blank" rel="noopener">Milan</a>, <a href="https://www.som.com/news/soms-moon-village-part-of-mission-spatiale-a-major-new-exhibition-about-space-exploration-at-the-cite-des-sciences-et-de-lindustrie-in-paris/" target="_blank" rel="noopener">Paris</a>, <a href="https://www.som.com/news/som-designed-pavilion-at-cop28-demonstrates-green-building-methods/" target="_blank" rel="noopener">Dubai</a>, <a href="https://www.som.com/news/xiamen-exhibition/" target="_blank" rel="noopener">Xiamen</a>, <a href="https://www.som.com/news/exhibition-in-madrid-showcases-som-interdisciplinary-design-practice/" target="_blank" rel="noopener">Madrid</a>, <a href="https://www.som.com/news/exhibition-in-munich-explores-soms-collaborations-with-artists/" target="_blank" rel="noopener">Munich</a> and New York.</li>
         <li>Helped secure $600K+ in research grant funding for the firm, including NASA SBIR/STTR awards.</li>
       </ul></div>
   </article></div>
@@ -197,10 +202,10 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
     <div><h3>Structural Engineer<small>SOM · licensed PE, New York</small></h3>
       <p>Grew from intern to licensed PE engineering steel and concrete structures across new construction and adaptive reuse, in the US and abroad on projects including:</p>
       <ul class="projects">
-        <li><b>Manhattan West</b><span>New York · ~$7.1B development</span></li>
-        <li><b>MiamiCentral Station</b><span>Miami · ~$1B development</span></li>
-        <li><b>JW Marriott Marquis Pudong</b><span>Shanghai · ~$500M development</span></li>
-        <li><b>Godrej BKC</b><span>Mumbai · ~$400M development</span></li>
+        <li><a href="https://www.som.com/projects/manhattan-west-development/" target="_blank" rel="noopener"><b>Manhattan West<i aria-hidden="true">↗</i></b><span>New York · ~$7.1B development</span></a></li>
+        <li><a href="https://www.som.com/projects/brightline/" target="_blank" rel="noopener"><b>MiamiCentral Station<i aria-hidden="true">↗</i></b><span>Miami · ~$1B development</span></a></li>
+        <li><a href="https://www.som.com/projects/shanghai-jw-marriott-marquis-hotel/" target="_blank" rel="noopener"><b>JW Marriott Marquis Pudong<i aria-hidden="true">↗</i></b><span>Shanghai · ~$500M development</span></a></li>
+        <li><a href="https://www.som.com/projects/godrej-bkc/" target="_blank" rel="noopener"><b>Godrej BKC<i aria-hidden="true">↗</i></b><span>Mumbai · ~$400M development</span></a></li>
       </ul></div>
   </article></div>
   <div class="pg" data-label="Dopecheddar"><article class="role">
