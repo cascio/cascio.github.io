@@ -196,6 +196,16 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 .tune .opener.lg:hover,.tune .x.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -12px rgba(5,14,8,.55)}
 @media(prefers-reduced-transparency:reduce){.lg,.cform input.lg,.cform textarea.lg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(38,62,47,.95)}}
 @media(prefers-reduced-motion:reduce){#cf-send.lg{transition:none;transform:none}}
+/* hint at the end of Experience that the next scroll opens Contact: pinned to the screen's centre,
+   it fades in only once the last section is in view */
+.next{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,6px);display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--sage);text-decoration:none;font-size:15px;letter-spacing:.06em;padding:8px 14px;border-radius:9999px;
+  opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease,color .3s;z-index:3}
+.next.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.next svg{width:14px;height:14px;animation:nudge 2.4s ease-in-out infinite}
+.next:hover,.next:focus-visible{color:var(--leaf);outline:none}.next:focus-visible{box-shadow:0 0 0 2px var(--leaf)}
+@keyframes nudge{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(4px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.next svg{animation:none}}
 </style>
 </head>
 <body>
@@ -274,7 +284,9 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
     <div><h4>Investing</h4><p>Angel investor in the built environment, advanced materials, robotics, energy and financial infrastructure</p></div>
     <div><h4>Interests</h4><p>Space tech, electronic music, sci-fi, hiking and plants</p></div>
   </div>
-</div></div></section>
+</div></div>
+<a class="next" href="#contact" data-view="contact"><span>Contact</span><svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</section>
 <section id="contact" hidden aria-labelledby="contact-title">
   <form class="cform" id="cform" novalidate>
     <h2 id="contact-title">Contact</h2>
@@ -444,7 +456,8 @@ if('IntersectionObserver' in window){wk.classList.add('reveal');
   pgs.forEach(g=>io.observe(g));}
 const ct=document.getElementById('contact');
 const views={home:document.querySelector('main'),work:wk,contact:ct};
-const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=0;lastY=0;navX=navT=0;hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
+let landEnd=false;
+const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
 /* dissolve: a view melts through warped noise (like the painting) as it fades */
 const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,110],[hdr,'fx-nav',40]];if(v==='work')parts.push([dots,'fx-dots',30]);
   parts.forEach(([,id])=>document.getElementById(id).querySelector('feTurbulence').setAttribute('seed',1+Math.floor(Math.random()*99)));
@@ -463,21 +476,36 @@ const route=()=>{const h=location.hash;show(h==='#experience'||h==='#work'?'work
 document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.view;show(v);
   try{history.replaceState(null,'','#'+(v==='work'?'experience':v));}catch(err){}}));
 addEventListener('hashchange',route);route();
-/* end of Experience: one more scroll, swipe or key press past the last section opens Contact.
-   A gesture only counts if it starts after the page has settled at the bottom, so the momentum
-   that carries you onto the last section doesn't fling you straight past it. */
-{const atEnd=()=>wk.scrollTop+wk.clientHeight>=wk.scrollHeight-4;
- let endSince=0,lastWheel=0,gestureOk=false,acc=0,tY=null;
- const toContact=()=>{if(cur!=='work'||busy)return;show('contact');try{history.replaceState(null,'','#contact');}catch(err){}};
- wk.addEventListener('scroll',()=>{if(atEnd()){if(!endSince)endSince=performance.now();}else endSince=0;},{passive:true});
- const settled=()=>atEnd()&&endSince&&performance.now()-endSince>450;
- wk.addEventListener('wheel',e=>{const now=performance.now();
-   if(now-lastWheel>220){gestureOk=settled();acc=0;}lastWheel=now;
-   if(gestureOk&&e.deltaY>0){acc+=e.deltaY;if(acc>60){gestureOk=false;toContact();}}},{passive:true});
- wk.addEventListener('touchstart',e=>{tY=settled()?e.touches[0].clientY:null;},{passive:true});
- wk.addEventListener('touchmove',e=>{if(tY!==null&&tY-e.touches[0].clientY>70){tY=null;toContact();}},{passive:true});
- wk.addEventListener('touchend',()=>{tY=null;},{passive:true});
- addEventListener('keydown',e=>{if(cur==='work'&&settled()&&['ArrowDown','PageDown',' ','End'].includes(e.key)&&!e.target.closest('input,textarea,button'))toContact();});}
+/* page flow: Home -> Experience -> Contact, in a line, both ways (no loop).
+   Scrolling or swiping past the bottom of a page goes to the next one; past the top goes back one.
+   A gesture only counts if it starts once the page has settled at that edge, so scroll momentum
+   never flings you through a page. On Home, swipes paint, so only the wheel and keys move on from there. */
+{const order=['home','work','contact'],hashOf={home:'#home',work:'#experience',contact:'#contact'};
+ const box={home:null,work:wk,contact:ct};let lastScroll=0,readyAt=0;
+ const nx=document.querySelector('.next');
+ const onScroll=()=>{lastScroll=performance.now();
+   if(cur==='work')nx.classList.toggle('show',wk.scrollTop+wk.clientHeight>=wk.scrollHeight-wk.clientHeight*.4);};
+ wk.addEventListener('scroll',onScroll,{passive:true});ct.addEventListener('scroll',onScroll,{passive:true});
+ const atEdge=dir=>{const el=box[cur];if(!el)return true;
+   return dir>0?el.scrollTop+el.clientHeight>=el.scrollHeight-4:el.scrollTop<=2;};
+ const ready=dir=>{const now=performance.now(),i=order.indexOf(cur)+dir;
+   return !busy&&i>=0&&i<order.length&&now>readyAt&&now-lastScroll>450&&atEdge(dir);};
+ const go=dir=>{if(!ready(dir))return;const v=order[order.indexOf(cur)+dir];
+   landEnd=dir<0;readyAt=performance.now()+2100;show(v);try{history.replaceState(null,'',hashOf[v]);}catch(err){}};
+ const skip=t=>t&&t.closest&&t.closest('input,textarea,select,#tune');
+ let lastWheel=0,okDown=false,okUp=false,acc=0;
+ addEventListener('wheel',e=>{if(skip(e.target)||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const now=performance.now();
+   if(now-lastWheel>220){okDown=ready(1);okUp=ready(-1);acc=0;}lastWheel=now;acc+=e.deltaY;
+   if(okDown&&acc>60){okDown=okUp=false;go(1);}else if(okUp&&acc<-60){okDown=okUp=false;go(-1);}},{passive:true});
+ let tY=null,tDown=false,tUp=false;
+ for(const el of [wk,ct]){
+   el.addEventListener('touchstart',e=>{tY=skip(e.target)?null:e.touches[0].clientY;tDown=ready(1);tUp=ready(-1);},{passive:true});
+   el.addEventListener('touchmove',e=>{if(tY===null)return;const d=tY-e.touches[0].clientY;
+     if(tDown&&d>70){tY=null;go(1);}else if(tUp&&d<-70){tY=null;go(-1);}},{passive:true});
+   el.addEventListener('touchend',()=>{tY=null;},{passive:true});}
+ addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||(e.target.closest&&e.target.closest('input,textarea,select,button')))return;
+   if(['ArrowDown','PageDown',' ','End'].includes(e.key)&&!e.shiftKey){if(atEdge(1))go(1);}
+   else if(['ArrowUp','PageUp','Home'].includes(e.key)||(e.key===' '&&e.shiftKey)){if(atEdge(-1))go(-1);}});}
 /* contact form: composes the note in the visitor's own email app (mailto), so no third party handles it.
    The address is assembled here rather than written out, to keep it away from simple scrapers. */
 const cf=document.getElementById('cform'),cfs=document.getElementById('cf-status');
