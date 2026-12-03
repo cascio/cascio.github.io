@@ -86,7 +86,7 @@ p.lede{text-shadow:0 1px 18px rgba(20,34,25,.9),0 0 2px rgba(20,34,25,.6);max-wi
 input[type=range]{width:100%;accent-color:var(--leaf);height:28px}
 .row{display:flex;gap:8px}.row button{flex:1 1 auto;white-space:nowrap;padding:0 12px}
 button{font:inherit;font-size:16px;color:var(--deep);background:var(--leaf);border:0;border-radius:9999px;padding:0 16px;min-height:40px;cursor:pointer}
-button.ghost{background:transparent;color:var(--leaf);border:1px solid rgba(196,222,160,.45)}
+
 button:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
 .note{font-size:15px;color:var(--sage);margin:0}
 body.work main,body.contact main{display:none}
@@ -344,8 +344,7 @@ main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(5
     <label>Fold <input id="fold" type="range" min="0" max="1" step="0.05" value="1"><output for="fold"></output></label>
     <label>Shimmer <input id="shimmer" type="range" min="0" max="1" step="0.05" value="0.6"><output for="shimmer"></output></label>
     <label>Breathe <input id="breathe" type="range" min="0" max="1" step="0.05" value="0.5"><output for="breathe"></output></label>
-    <div class="row"><button id="regen" type="button" title="Paint a new variation with the same settings">Repaint</button><button id="copy" class="ghost" type="button" title="Copy these settings to the clipboard">Copy settings</button></div>
-    <p class="note" id="msg" aria-live="polite"></p>
+    <div class="row"><button id="regen" type="button" title="Paint a new variation with the same settings">Repaint</button></div>
   </div>
   <button class="x lg" id="tuneClose" type="button" aria-label="Close painting controls">&times;</button>
 </div>
@@ -595,10 +594,6 @@ const setTune=o=>{tune.classList.toggle('open',o);tOpen.setAttribute('aria-expan
 tOpen.addEventListener('click',()=>setTune(true));tClose.addEventListener('click',()=>setTune(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tune.classList.contains('open'))setTune(false);});
 document.getElementById('regen').addEventListener('click',()=>{S.seed=Math.random()*100;});
-document.getElementById('copy').addEventListener('click',async()=>{
-  const txt=`speed ${S.speed}, warp ${S.warp}, scale ${S.scale}, light ${S.light}, fold ${S.fold}, shimmer ${S.shimmer}, breathe ${S.breathe}, seed ${S.seed.toFixed(2)}`;
-  const msg=document.getElementById('msg');
-  try{await navigator.clipboard.writeText(txt);msg.textContent='Copied: '+txt;}catch(e){msg.textContent=txt;}});
 }
 </script>
 <script>
