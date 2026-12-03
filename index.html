@@ -200,6 +200,7 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 .dots .arr{all:unset;cursor:pointer;width:28px;height:0;display:grid;place-items:center;color:#C4DEA0;opacity:0;overflow:hidden;
   transition:opacity .4s ease,height .4s ease;pointer-events:none}
 .dots .arr.show{height:28px;opacity:1;pointer-events:auto}
+.dots .arr::before{display:none}
 .dots .arr svg{width:14px;height:14px}
 .dots .arr.show svg{animation:pulse-dn 1.8s ease-in-out infinite}
 .dots .arr.up.show svg{animation-name:pulse-up}
