@@ -199,8 +199,8 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
       <ul class="projects">
         <li><b>Manhattan West</b><span>New York · ~$7.1B development</span></li>
         <li><b>MiamiCentral Station</b><span>Miami · ~$1B development</span></li>
-        <li><b>Godrej BKC</b><span>Mumbai · ~$400M development</span></li>
         <li><b>JW Marriott Marquis Pudong</b><span>Shanghai · ~$500M development</span></li>
+        <li><b>Godrej BKC</b><span>Mumbai · ~$400M development</span></li>
       </ul></div>
   </article></div>
   <div class="pg" data-label="Dopecheddar"><article class="role">
@@ -262,7 +262,7 @@ void main(){
  for(int i=0;i<16;i++){vec4 k=tp[i];if(k.z<.002)continue;
   vec2 cc=(k.xy-.5*r)/min(r.x,r.y)*scale+seed;vec2 d=uv-cc;float rr=k.w*scale;
   float w=k.z*exp(-dot(d,d)/(rr*rr));
-  disp+=w*(-tv[i]*scale*.22+vec2(-d.y,d.x)*.5+d*.45);glow+=w;}
+  disp+=w*(-tv[i]*scale*.12+vec2(-d.y,d.x)*.5+d*.45);glow+=w;}
  uv+=disp*.25;
  float T=t*.035;
  /* breathing: the painting slowly inhales and exhales, in scale and in warp */
@@ -309,7 +309,7 @@ if(gl){
   let si=0;const live=new Map();
   const spawn=(x,y,vx,vy,s,r,held)=>{const k=sp[si];si=(si+1)%N;Object.assign(k,{x,y,vx,vy,s,r,held});return k;};
   const pDown=(id,x,y,f)=>{const L=live.get(id);if(L&&L.k)L.k.held=false;
-    live.set(id,{k:spawn(x,y,0,0,.55+.5*f,.13+.05*f,true),lx:x,ly:y,lt:performance.now(),f,hover:false});};
+    live.set(id,{k:spawn(x,y,0,0,.4+.2*f,.12+.02*f,true),lx:x,ly:y,lt:performance.now(),f,hover:false});};
   const pMove=(id,x,y,f,hover)=>{const now=performance.now();let L=live.get(id);
     if(!L){if(!hover)return;L={k:null,lx:x,ly:y,lt:now,f:0,hover:true};live.set(id,L);return;}
     if(f)L.f=f;const dx=x-L.lx,dy=y-L.ly,dist=Math.hypot(dx,dy);
@@ -317,7 +317,7 @@ if(gl){
     const m=Math.min(innerWidth,innerHeight),dt=Math.max(now-L.lt,8)/1000;
     let vx=dx/m/dt,vy=-dy/m/dt;const sp2=Math.hypot(vx,vy);if(sp2>4){vx*=4/sp2;vy*=4/sp2;}
     const speed=Math.min(sp2,4),held=!L.hover;if(L.k)L.k.held=false;
-    L.k=spawn(x,y,vx,vy,(L.hover?.22:.5)+.18*speed+.35*L.f,(L.hover?.11:.14)+.02*speed,held);
+    L.k=spawn(x,y,vx,vy,Math.min((L.hover?.15:.3)+.08*speed+.15*L.f,.6),(L.hover?.1:.12)+.01*speed,held);
     L.lx=x;L.ly=y;L.lt=now;};
   const pUp=id=>{const L=live.get(id);if(L&&L.k)L.k.held=false;live.delete(id);};
   const opt={passive:true};
