@@ -167,8 +167,8 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 @media(max-width:600px){body{font-size:17px}header{padding:16px 20px}.mark{font-size:23px;white-space:nowrap}nav{gap:0}nav a{padding:10px 8px}main{padding-bottom:16vh}}
 
 /* ===== Liquid glass ===== */
-:root{--glass-tint:rgba(236,243,222,.06);--glass-edge:rgba(236,243,222,.38);--glass-blur:blur(3px) saturate(150%) brightness(1.1)}
-.lg{position:relative;isolation:isolate;background:linear-gradient(155deg,rgba(236,243,222,.08),rgba(236,243,222,0) 45%,rgba(196,222,160,.04));
+:root{--glass-tint:rgba(236,243,222,.06);--glass-edge:rgba(236,243,222,.38);--glass-blur:blur(3px)}
+.lg{position:relative;isolation:isolate;background:linear-gradient(155deg,rgba(236,243,222,.08),rgba(236,243,222,0) 45%,rgba(196,222,160,.04)),rgba(236,243,222,.03);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.18),inset 1px 0 0 rgba(255,255,255,.08),
     0 10px 30px -14px rgba(5,14,8,.45),0 2px 6px -2px rgba(5,14,8,.25)}
@@ -194,7 +194,7 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 @media(max-width:600px){.figs.lg{border-radius:18px}.figs div{padding:18px 16px}}
 /* Contact form: glass fields and a glass-rimmed button */
 .cform input.lg,.cform textarea.lg{border:0;border-radius:16px;padding:14px 16px;
-  background:linear-gradient(155deg,rgba(236,243,222,.07),rgba(236,243,222,0) 50%,rgba(196,222,160,.04));
+  background:linear-gradient(155deg,rgba(236,243,222,.07),rgba(236,243,222,0) 50%,rgba(196,222,160,.04)),rgba(236,243,222,.03);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:box-shadow .3s ease,background .3s ease}
 .cform input.lg::placeholder,.cform textarea.lg::placeholder{color:rgba(236,243,222,.45)}
 .cform .field{position:relative;border-radius:16px;display:block}
@@ -509,9 +509,9 @@ const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,11
    state through the dissolve and eases its blur in afterwards, instead of snapping on at the end */
 const glassEls=[...document.querySelectorAll('.lg')];let glassRAF=0;
 const glassSet=v=>glassEls.forEach(el=>{el.style.webkitBackdropFilter=el.style.backdropFilter=v;});
-const glassOff=()=>{cancelAnimationFrame(glassRAF);glassSet('blur(0px) saturate(100%) brightness(1)');};
+const glassOff=()=>{cancelAnimationFrame(glassRAF);glassSet('blur(0px)');};
 const glassIn=()=>{const t0=performance.now();const step=now=>{const k=Math.min((now-t0)/700,1),e=1-(1-k)**3;
-  glassSet(k<1?`blur(${(3*e).toFixed(2)}px) saturate(${(100+50*e).toFixed(1)}%) brightness(${(1+.1*e).toFixed(3)})`:'');
+  glassSet(k<1?`blur(${(3*e).toFixed(2)}px)`:'');
   glassRAF=k<1?requestAnimationFrame(step):0;};glassRAF=requestAnimationFrame(step);};
 let cur=null,want=null,busy=false;
 const show=async v=>{want=v;if(busy)return;
