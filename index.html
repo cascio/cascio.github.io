@@ -497,13 +497,12 @@ addEventListener('hashchange',route);route();
  wk.addEventListener('scroll',onScroll,{passive:true});ct.addEventListener('scroll',onScroll,{passive:true});
  const atEdge=dir=>{const el=box[cur];if(!el)return true;
    return dir>0?el.scrollTop+el.clientHeight>=el.scrollHeight-4:el.scrollTop<=2;};
- /* Contact: never leave by gesture while someone is typing (a field is focused or the keyboard is up)
-    or once they've written something; the nav link still works */
+ /* Contact: never leave by gesture while someone is typing (a field is focused or the keyboard is up).
+    Once the keyboard is down, swiping back works again; the draft is saved, so nothing is lost */
  const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea'))||
    (window.visualViewport&&visualViewport.height<innerHeight*.8);};
- const drafted=()=>[...ct.querySelectorAll('input:not(.hp),textarea')].some(f=>f.value.trim());
  const ready=dir=>{const now=performance.now(),i=order.indexOf(cur)+dir;
-   if(cur==='contact'&&(typing()||drafted()))return false;
+   if(cur==='contact'&&typing())return false;
    return !busy&&i>=0&&i<order.length&&now>readyAt&&now-lastScroll>450&&atEdge(dir);};
  const go=(dir,force)=>{if(!(force?!busy:ready(dir)))return;const v=order[order.indexOf(cur)+dir];
    landEnd=dir<0;readyAt=performance.now()+2100;show(v);try{history.replaceState(null,'',hashOf[v]);}catch(err){}};
