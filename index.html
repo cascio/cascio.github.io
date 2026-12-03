@@ -213,6 +213,13 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 @keyframes pulse-dn{0%,100%{transform:translateY(-2px);opacity:.45}50%{transform:translateY(3px);opacity:1}}
 @keyframes pulse-up{0%,100%{transform:translateY(2px);opacity:.45}50%{transform:translateY(-3px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.dots .arr.show svg{animation:none}}
+/* faint glass strip behind the nav, only while Experience text is scrolled underneath it; fades with the nav */
+header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s ease;
+  background:linear-gradient(rgba(28,46,34,.6),rgba(28,46,34,.2) 75%,transparent);
+  -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);
+  -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+body.work header.over::before{opacity:var(--nav-in,1)}
+@media(prefers-reduced-transparency:reduce){header::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,46,34,.92)}}
 </style>
 </head>
 <body>
@@ -445,13 +452,15 @@ if(document.fonts)document.fonts.ready.then(()=>repaint(wk));
 /* nav dissolves away while scrolling down the Work page, and back when scrolling up or near the top */
 const hin=document.querySelector('.hin'),sMap=document.querySelector('#fx-scroll feDisplacementMap');
 let lastY=0,navX=0,navT=0,navRAF=0;
-const paintNav=()=>{navX+=(navT-navX)*.12;if(Math.abs(navT-navX)<.004)navX=navT;
+const paintNav=()=>{navX+=(navT-navX)*.12;if(Math.abs(navT-navX)<.004)navX=navT;hdr.style.setProperty('--nav-in',(1-navX).toFixed(3));
   hin.style.opacity=1-navX;sMap.setAttribute('scale',(navX*40).toFixed(1));
   hin.style.filter=navX>.004?fx('fx-scroll',(navX*4).toFixed(2)):'';hin.classList.toggle('gone',navX>.6);
   navRAF=navX!==navT?requestAnimationFrame(paintNav):0;};
 const setNav=t=>{if(reduce.matches){navX=t;navT=t;}navT=t;if(!navRAF)navRAF=requestAnimationFrame(paintNav);};
 wk.addEventListener('scroll',()=>{if(needsRepaint){needsRepaint=false;const w=wk.querySelector('.wrap');w.style.transform='translateZ(0)';w.style.opacity='.999';requestAnimationFrame(()=>requestAnimationFrame(()=>{w.style.transform='';w.style.opacity='';}));}const y=wk.scrollTop,dy=y-lastY;lastY=y;
-  if(y<80)setNav(0);else if(dy>2)setNav(1);else if(dy<-6)setNav(0);},{passive:true});
+  /* nav returns on the last section, where people decide where to go next */
+  const end=y+wk.clientHeight>=wk.scrollHeight-wk.clientHeight*.4;hdr.classList.toggle('over',y>=80);
+  if(y<80||end)setNav(0);else if(dy>2)setNav(1);else if(dy<-6)setNav(0);},{passive:true});
 /* Work page sections: snap one at a time, fade in as they arrive, dots on the right */
 const pgs=[...wk.querySelectorAll('.pg')],dots=document.querySelector('.dots');
 dots.innerHTML=pgs.map((g,i)=>`<button type="button" aria-label="${g.dataset.label}"><span>${g.dataset.label}</span></button>`).join('');
@@ -463,7 +472,7 @@ if('IntersectionObserver' in window){wk.classList.add('reveal');
 const ct=document.getElementById('contact');
 const views={home:document.querySelector('main'),work:wk,contact:ct};
 let landEnd=false;
-const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
+const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
 /* dissolve: a view melts through warped noise (like the painting) as it fades */
 const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,110],[hdr,'fx-nav',40]];if(v==='work')parts.push([dots,'fx-dots',30]);
   parts.forEach(([,id])=>document.getElementById(id).querySelector('feTurbulence').setAttribute('seed',1+Math.floor(Math.random()*99)));
