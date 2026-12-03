@@ -497,7 +497,13 @@ addEventListener('hashchange',route);route();
  wk.addEventListener('scroll',onScroll,{passive:true});ct.addEventListener('scroll',onScroll,{passive:true});
  const atEdge=dir=>{const el=box[cur];if(!el)return true;
    return dir>0?el.scrollTop+el.clientHeight>=el.scrollHeight-4:el.scrollTop<=2;};
+ /* Contact: never leave by gesture while someone is typing (a field is focused or the keyboard is up)
+    or once they've written something; the nav link still works */
+ const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea'))||
+   (window.visualViewport&&visualViewport.height<innerHeight*.8);};
+ const drafted=()=>[...ct.querySelectorAll('input:not(.hp),textarea')].some(f=>f.value.trim());
  const ready=dir=>{const now=performance.now(),i=order.indexOf(cur)+dir;
+   if(cur==='contact'&&(typing()||drafted()))return false;
    return !busy&&i>=0&&i<order.length&&now>readyAt&&now-lastScroll>450&&atEdge(dir);};
  const go=(dir,force)=>{if(!(force?!busy:ready(dir)))return;const v=order[order.indexOf(cur)+dir];
    landEnd=dir<0;readyAt=performance.now()+2100;show(v);try{history.replaceState(null,'',hashOf[v]);}catch(err){}};
@@ -527,7 +533,10 @@ addEventListener('hashchange',route);route();
    The address is assembled here rather than written out, to keep it away from simple scrapers. */
 const cf=document.getElementById('cform'),cfs=document.getElementById('cf-status');
 const to=['mscascio1','gmail.com'].join('@');
-cf.addEventListener('input',e=>{e.target.classList.remove('bad');if(cfs.textContent.startsWith('Please'))cfs.textContent='';});
+/* keep the draft for this browser tab, so a reload or a slip back to Experience never loses it */
+try{for(const f of [document.getElementById('cf-name'),document.getElementById('cf-msg')]){const v=sessionStorage.getItem('cf-'+f.name);if(v)f.value=v;}}catch(err){}
+cf.addEventListener('input',e=>{e.target.classList.remove('bad');if(cfs.textContent.startsWith('Please'))cfs.textContent='';
+  try{if(e.target.name)sessionStorage.setItem('cf-'+e.target.name,e.target.value);}catch(err){}});
 cf.addEventListener('submit',e=>{e.preventDefault();
   const name=cf.name.value.trim(),msg=cf.message.value.trim();
   document.getElementById('cf-name').classList.toggle('bad',!name);document.getElementById('cf-msg').classList.toggle('bad',!msg);
