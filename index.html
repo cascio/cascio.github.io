@@ -67,7 +67,7 @@ h1{font-family:Fraunces,serif;font-weight:300;font-size:clamp(52px,10vw,148px);l
   text-shadow:0 2px 40px rgba(20,34,25,.5)}
 h1 em{font-style:italic;color:var(--leaf)}
 p.lede{text-shadow:0 1px 18px rgba(20,34,25,.9),0 0 2px rgba(20,34,25,.6);max-width:34em;margin:22px 0 0;font-size:clamp(18px,1.8vw,22px);color:var(--cream);opacity:.9}
-.tune{position:fixed;left:max(5vw,20px);bottom:max(2vw,12px);z-index:3;font-size:16px;display:flex;gap:8px}
+.tune{position:fixed;left:max(5vw,20px);bottom:max(2vw,12px);z-index:3;font-size:16px}
 .tune .opener,.tune .x{cursor:pointer;border-radius:9999px;background:rgba(28,46,34,.7);border:1px solid rgba(196,222,160,.3);
   backdrop-filter:blur(8px);color:var(--leaf);min-height:44px;transition:opacity .35s ease,transform .35s ease}
 .tune .opener{padding:10px 14px;display:flex;align-items:center}
@@ -351,7 +351,6 @@ main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(5
     <label>Breathe <input id="breathe" type="range" min="0" max="1" step="0.05" value="0.5"><output for="breathe"></output></label>
     <div class="row"><button id="regen" type="button" title="Paint a new variation with the same settings">Repaint</button></div>
   </div>
-  <button class="opener lg" id="cardBtn" type="button" title="Download a business card printed on the painting as it looks right now">Get my card</button>
   <button class="x lg" id="tuneClose" type="button" aria-label="Close painting controls">&times;</button>
 </div>
 <script>
@@ -406,7 +405,7 @@ void main(){
  col+=(h(gl_FragCoord.xy+fract(t*.37)*91.)-.5)*.03;
  gl_FragColor=vec4(col,1.);
 }`;
-let draw=()=>{},snap=null;
+let draw=()=>{};
 if(gl){
   const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(s));return s;};
@@ -458,11 +457,6 @@ if(gl){
   let clock=20;
   draw=tm=>{gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,tm);gl.uniform1f(U.seed,S.seed);
     gl.uniform1f(U.warp,S.warp);gl.uniform1f(U.scale,S.scale);gl.uniform1f(U.light,S.light);gl.uniform1f(U.fold,S.fold);gl.uniform1f(U.shimmer,S.shimmer);gl.uniform1f(U.breathe,S.breathe);gl.drawArrays(gl.TRIANGLES,0,3);};
-  /* render one sharp frame at a larger size and copy it out (the WebGL buffer is only readable right after a draw) */
-  snap=(cropW=.62)=>{const w=cv.width,h=cv.height,k=Math.min(Math.max(2,1800/(innerWidth*cropW)),2600/innerWidth,4096/innerHeight);
-    cv.width=Math.round(innerWidth*k);cv.height=Math.round(innerHeight*k);gl.viewport(0,0,cv.width,cv.height);stepSplats(0);draw(clock);
-    const out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;out.getContext('2d').drawImage(cv,0,0);
-    cv.width=w;cv.height=h;gl.viewport(0,0,w,h);stepSplats(0);draw(clock);return out;};
   let last=performance.now();
   const loop=now=>{const dt=Math.min(now-last,100)/1000;last=now;
     if(!reduce.matches&&!document.hidden)clock+=dt*S.speed;stepSplats(dt);draw(clock);requestAnimationFrame(loop);};
@@ -610,25 +604,6 @@ const tuneMelt=to=>{cancelAnimationFrame(tuneRAF);if(reduce.matches){tuneX=to;}
     for(const [el,id,amp] of parts){el.style.opacity=x>0?1-x:'';document.getElementById(id).querySelector('feDisplacementMap').setAttribute('scale',(x*amp).toFixed(1));
       el.style.filter=x>.002?fx(id,(x*4).toFixed(2)):'';el.style.visibility=x>=1?'hidden':'';}
     tuneRAF=k<1?requestAnimationFrame(step):0;};tuneRAF=requestAnimationFrame(step);};
-/* Get my card: a business card printed on a crop of the painting as it is at the moment of the click */
-document.getElementById('cardBtn').addEventListener('click',async e=>{const btn=e.currentTarget;if(!snap||btn.disabled)return;btn.disabled=true;
-  try{await Promise.all(['300 80px Fraunces','400 30px "DM Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
-    const crop=innerWidth<700?.92:.62,art=snap(crop),W=1750,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-    /* crop the card's shape from the middle of the screen, a little right of centre where the painting is busiest */
-    let cw=art.width*crop,ch=cw*H/W;if(ch>art.height*.9){ch=art.height*.9;cw=ch*W/H;}
-    const cx=Math.min(art.width-cw,art.width/2-cw/2+art.width*(crop<.9?.06:0)),cy=(art.height-ch)/2;
-    x.drawImage(art,Math.max(cx,0),cy,cw,ch,0,0,W,H);
-    x.fillStyle='rgba(20,34,25,.28)';x.fillRect(0,0,W,H);
-    const g=x.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,W*.62);g.addColorStop(0,'rgba(20,34,25,0)');g.addColorStop(1,'rgba(20,34,25,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);
-    x.fillStyle='#ECF3DE';x.textBaseline='middle';x.shadowColor='rgba(10,20,14,.55)';x.shadowBlur=14;
-    const spaced=(t,px,py,align,ls)=>{x.textAlign='left';const ws=[...t].map(ch=>x.measureText(ch).width),tw=ws.reduce((a,b)=>a+b,0)+ls*(t.length-1);
-      let cx2=align==='right'?px-tw:align==='center'?px-tw/2:px;[...t].forEach((ch,i)=>{x.fillText(ch,cx2,py);cx2+=ws[i]+ls;});};
-    x.font='300 82px Fraunces';spaced('MICHAEL CASCIO',W/2,H/2+8,'center',10);
-    x.font='400 30px "DM Sans"';x.fillStyle='#C4DEA0';spaced('LINKEDIN.COM/IN/MSCASCIO',W-110,118,'right',5);
-    const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],'michael-cascio-card.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:'Michael Cascio'});}catch(err){}}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
-  }finally{btn.disabled=false;}});
 const setTune=o=>{const was=tune.classList.contains('open');tune.classList.toggle('open',o);if(o!==was&&cur==='home')tuneMelt(o?1:0);tOpen.setAttribute('aria-expanded',o);(o?tClose:tOpen).focus({preventScroll:true});};
 tOpen.addEventListener('click',()=>setTune(true));tClose.addEventListener('click',()=>setTune(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tune.classList.contains('open'))setTune(false);});
