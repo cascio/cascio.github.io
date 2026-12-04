@@ -239,9 +239,10 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
 /* faint glass strip behind the nav, only while Experience text is scrolled underneath it; fades with the nav */
 header::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s ease;
   background:linear-gradient(rgba(28,46,34,.6),rgba(28,46,34,.2) 75%,transparent);
-  -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);
   -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-body.work header.over::before{opacity:var(--nav-in,1)}
+/* the blur is only attached while the strip shows: on iPhone, a header holding a backdrop blur ignores the warp filter,
+   so the nav text would only fade and blur during page changes instead of melting like the page */
+body.work header.over::before{opacity:var(--nav-in,1);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
 @media(prefers-reduced-transparency:reduce){header::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,46,34,.92)}}
 /* rule of thirds: the name sits on the upper third line, tagline below; never tucked under the nav */
 main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(52px,10vw,148px)));
@@ -523,7 +524,7 @@ const show=async v=>{want=v;if(busy)return;
   if(cur===null||reduce.matches){cur=v;swap(v);for(const el of [...Object.values(views),hdr,dots]){el.style.opacity='';el.style.filter='';}return;}
   busy=true;
   while(want!==cur){const next=want;
-    glassOff();const f0=cur==='home'?(cancelAnimationFrame(tuneRAF),tuneX):0;await melt(cur,f0,1,750*(1-f0)+1);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
+    glassOff();hdr.classList.remove('over');const f0=cur==='home'?(cancelAnimationFrame(tuneRAF),tuneX):0;await melt(cur,f0,1,750*(1-f0)+1);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
   glassIn();
   busy=false;};
 const route=()=>{const h=location.hash;show(h==='#experience'||h==='#work'?'work':h==='#contact'?'contact':'home');};
