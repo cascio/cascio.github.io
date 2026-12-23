@@ -24,10 +24,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#1C2E22">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* fonts, hosted here and trimmed to the Latin characters and weights the page uses (licenses in /fonts) */
+@font-face{font-family:Fraunces;font-style:normal;font-weight:300 400;font-display:swap;src:url(/fonts/fraunces.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:italic;font-weight:300;font-display:swap;src:url(/fonts/fraunces-italic.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;font-display:swap;src:url(/fonts/dm-sans.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;font-display:swap;src:url(/fonts/dm-mono.woff2) format('woff2')}
 /* VOICE: quiet, painterly, confident; a personal site that opens on one moving canvas.
    IDEA: a living oil painting in the AECIN forest greens, after the spirit of generative shader paintings.
    PICTURE: full-bleed domain-warped noise field, slow drift, faint grain.
@@ -56,7 +61,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-conten
 body.work .mark,body.contact .mark{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s,visibility 0s}
 @media(prefers-reduced-motion:reduce){.mark{transition:none!important}}
 nav{display:flex;gap:6px;flex-wrap:nowrap;margin-left:auto;flex-shrink:0}nav a{flex-shrink:0;white-space:nowrap}
-nav a{color:var(--cream);text-decoration:none;padding:10px 12px;border-radius:9999px;font-size:17px;opacity:.86}
+nav a{text-shadow:0 0 3px rgba(20,34,25,.8),0 0 9px rgba(20,34,25,.9),0 0 16px rgba(20,34,25,.9),0 0 26px rgba(20,34,25,.8);color:var(--cream);text-decoration:none;padding:10px 12px;border-radius:9999px;font-size:17px;opacity:.86}
 nav a.li{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px}
 nav a.li svg{display:block}
 @media(max-width:360px){.mark{font-size:20px!important}nav a{padding:10px 6px!important}nav a.li{min-width:36px;padding:0 8px!important}}
@@ -64,9 +69,9 @@ nav a.li:hover,nav a.li:focus-visible{text-decoration:none}nav a.li:focus-visibl
 nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;outline:none}
 main{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:96px max(5vw,20px) 13vh}
 h1{font-family:Fraunces,serif;font-weight:300;font-size:clamp(52px,10vw,148px);line-height:.98;margin:0;letter-spacing:-.02em;text-wrap:balance;
-  text-shadow:0 2px 40px rgba(20,34,25,.5)}
+  text-shadow:0 0 3px rgba(20,34,25,.6),0 0 14px rgba(20,34,25,.8),0 0 28px rgba(20,34,25,.75),0 2px 48px rgba(20,34,25,.7)}
 h1 em{font-style:italic;color:var(--leaf)}
-p.lede{text-shadow:0 1px 18px rgba(20,34,25,.9),0 0 2px rgba(20,34,25,.6);max-width:34em;margin:22px 0 0;font-size:clamp(18px,1.8vw,22px);color:var(--cream);opacity:.9}
+p.lede{text-shadow:0 1px 18px rgba(20,34,25,.9),0 0 8px rgba(20,34,25,.7),0 0 2px rgba(20,34,25,.6);max-width:34em;margin:22px 0 0;font-size:clamp(18px,1.8vw,22px);color:var(--cream);opacity:.9}
 .tune{position:fixed;left:max(5vw,20px);bottom:max(2vw,12px);z-index:3;font-size:16px}
 .tune .opener,.tune .x{cursor:pointer;border-radius:9999px;background:rgba(28,46,34,.7);border:1px solid rgba(196,222,160,.3);
   backdrop-filter:blur(8px);color:var(--leaf);min-height:44px;transition:opacity .35s ease,transform .35s ease}
@@ -91,6 +96,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
 .note{font-size:15px;color:var(--sage);margin:0}
 body.work main,body.contact main{display:none}
 body.work nav a[data-view=work],body.contact nav a[data-view=contact]{display:none}
+#work:focus,#contact:focus,main:focus{outline:none}
 header{pointer-events:none}header a{pointer-events:auto}
 .hin{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;width:100%}
 .hin.gone a{pointer-events:none}
@@ -212,6 +218,9 @@ body.work .tune,body.contact .tune{opacity:0;visibility:hidden;pointer-events:no
   transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 #cf-send.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(28,46,34,.25),0 14px 28px -10px rgba(5,14,8,.75)}
 
+#cf-copy.lg{color:var(--cream);min-height:44px;padding:0 20px;font-size:17px;border-radius:9999px;transition:box-shadow .3s}
+#cf-copy.lg:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 12px 30px -12px rgba(5,14,8,.55)}
+
 /* Tune button: same clear glass, replacing the solid dark pill */
 .tune .opener.lg,.tune .x.lg{background:linear-gradient(155deg,rgba(236,243,222,.1),rgba(236,243,222,.01) 50%,rgba(196,222,160,.05));border:0;
   color:var(--cream);transition:opacity .35s ease,transform .35s ease,box-shadow .3s}
@@ -267,11 +276,11 @@ main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(5
   <a class="mark" href="#home" data-view="home">Michael <em>Cascio</em></a>
   <nav aria-label="Main"><a href="#experience" data-view="work">Experience</a><a href="#contact" data-view="contact">Contact</a><a class="li" href="https://www.linkedin.com/in/mscascio/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></nav>
 </div></header>
-<main>
+<main tabindex="-1">
   <h1>Michael <em>Cascio</em></h1>
   <p class="lede">Structural engineer turned startup operator and venture builder. Founding team at SOM IW after more than a decade at SOM, and an angel investor in the built environment, advanced materials, robotics and energy.</p>
 </main>
-<section id="work" hidden aria-labelledby="work-title"><div class="wrap">
+<section id="work" tabindex="-1" hidden aria-labelledby="work-title"><div class="wrap">
   <div class="pg" data-label="Overview">
   <h2 id="work-title">Experience</h2>
   <p class="intro">Fifteen years at Skidmore, Owings &amp; Merrill, from engineering towers and train stations to building the firm's R&amp;D program and helping launch its corporate venture company, SOM&nbsp;IW.</p>
@@ -330,13 +339,13 @@ main{justify-content:flex-start;padding-top:max(88px,calc(33.333vh - .49*clamp(5
   </div>
 </div></div>
 </section>
-<section id="contact" hidden aria-labelledby="contact-title">
+<section id="contact" tabindex="-1" hidden aria-labelledby="contact-title">
   <form class="cform" id="cform" novalidate>
     <h2 id="contact-title">Contact</h2>
     <p class="intro">Have something you're working on, investing in, or just thinking about? I'm always happy to chat.</p>
     <label>Name<span class="field"><input class="lg" name="name" id="cf-name" autocomplete="name" placeholder="Your name" required></span></label>
     <label>Message<span class="field"><textarea class="lg" name="message" id="cf-msg" rows="5" placeholder="What are you working on?" required></textarea></span></label>
-    <div class="crow"><button type="submit" id="cf-send" class="lg">Continue in email</button><p class="cstatus" id="cf-status" role="status"></p></div>
+    <div class="crow"><button type="submit" id="cf-send" class="lg">Continue in email</button><button type="button" id="cf-copy" class="lg">Copy email</button><p class="cstatus" id="cf-status" role="status"></p></div>
   </form>
 </section>
 <nav class="dots" aria-label="Work sections"></nav>
@@ -452,15 +461,35 @@ if(gl){
       TP[i*4]=k.x*W;TP[i*4+1]=(innerHeight-k.y)*H;TP[i*4+2]=k.s;TP[i*4+3]=k.r;TV[i*2]=k.vx;TV[i*2+1]=k.vy;});
     gl.uniform4fv(U.tp,TP);gl.uniform2fv(U.tv,TV);};
   gl.uniform3fv(gl.getUniformLocation(pr,'c'),new Float32Array(P.flat()));
-  const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5)*.75;
+  let q=1;
+  const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5)*.75*q;
     cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);gl.viewport(0,0,cv.width,cv.height);};
-  const ro=new ResizeObserver(()=>{resize();if(reduce.matches)draw(clock);});ro.observe(document.body);resize();
+  const ro=new ResizeObserver(()=>{resize();draw(clock);});ro.observe(document.body);resize();
   let clock=20;
   draw=tm=>{gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,tm);gl.uniform1f(U.seed,S.seed);
     gl.uniform1f(U.warp,S.warp);gl.uniform1f(U.scale,S.scale);gl.uniform1f(U.light,S.light);gl.uniform1f(U.fold,S.fold);gl.uniform1f(U.shimmer,S.shimmer);gl.uniform1f(U.breathe,S.breathe);gl.drawArrays(gl.TRIANGLES,0,3);};
-  let last=performance.now();
-  const loop=now=>{const dt=Math.min(now-last,100)/1000;last=now;
-    if(!reduce.matches&&!document.hidden)clock+=dt*S.speed;stepSplats(dt);draw(clock);requestAnimationFrame(loop);};
+  /* if Home can't hold about 45 frames a second, try painting fewer pixels. Keep a smaller size only if it
+     really is smoother: when something else caps the frame rate (such as Low Power Mode), go back to full detail */
+  let gaps=[],base=0,settled=false;
+  const adapt=gap=>{if(settled)return;if(cur!=='home'||busy||tuneRAF||document.hidden||gap>250){gaps=[];return;}
+    gaps.push(gap);if(gaps.length<50)return;
+    const m=gaps.slice(10).sort((a,b)=>a-b)[20];gaps=[];
+    if(q===1){if(m<=22)return;base=m;q=.8;}
+    else if(m<=22||(q<.8&&m<base*.88)){settled=true;return;}
+    else if(q===.8)q=.6;
+    else{q=1;settled=true;}
+    resize();};
+  /* paint only when it shows: at full rate on Home and during page changes, 30 a second behind the shaded pages,
+     and with reduced motion only when a touch or a setting changes the picture */
+  let last=performance.now(),lastRaf=last,painted='';
+  const loop=now=>{requestAnimationFrame(loop);const gap=now-lastRaf;lastRaf=now;
+    if(now-last<(cur==='home'||busy?10.5:29))return;
+    const dt=Math.min(now-last,100)/1000;last=now;
+    if(reduce.matches){const state=Object.values(S).join();
+      if(state===painted&&!sp.some(k=>k.s>0))return;
+      painted=state;stepSplats(dt);draw(clock);return;}
+    painted='';adapt(gap);
+    if(!document.hidden)clock+=dt*S.speed;stepSplats(dt);draw(clock);};
   requestAnimationFrame(loop);
 }
 const shade=document.querySelector('.shade'),wk=document.getElementById('work');
@@ -470,7 +499,7 @@ const NO_WARP_ON_WEBKIT=false;
 const webkit=NO_WARP_ON_WEBKIT&&/AppleWebKit/.test(navigator.userAgent)&&!/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
 const fx=(id,b)=>(webkit?'':`url(#${id}) `)+`blur(${b}px)`;
 /* load every face up front, so the Work page's fonts never arrive mid-dissolve */
-if(document.fonts){['300 16px Fraunces','italic 300 16px Fraunces','400 16px Fraunces','600 16px Fraunces','400 16px "DM Sans"','500 16px "DM Sans"','400 13px "DM Mono"']
+if(document.fonts){['300 16px Fraunces','italic 300 16px Fraunces','400 16px Fraunces','400 16px "DM Sans"','400 13px "DM Mono"']
   .forEach(f=>document.fonts.load(f).catch(()=>{}));}
 /* Safari can keep stale blank tiles for content just below the first screen after a filtered transition:
    rebuild the page's layers once the dissolve ends, and again on the first scroll */
@@ -495,14 +524,19 @@ const pgs=[...wk.querySelectorAll('.pg')],dots=document.querySelector('.dots');
 dots.innerHTML=pgs.map((g,i)=>`<button type="button" aria-label="${g.dataset.label}"><span>${g.dataset.label}</span></button>`).join('');
 const dbs=[...dots.children];dbs.forEach((b,i)=>b.addEventListener('click',()=>wk.scrollTo({top:pgs[i].offsetTop,behavior:reduce.matches?'auto':'smooth'})));
 if('IntersectionObserver' in window){wk.classList.add('reveal');
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.3){e.target.classList.add('in');
-    const i=pgs.indexOf(e.target);dbs.forEach((b,j)=>b.classList.toggle('on',j===i));}}),{root:wk,threshold:[.3,.6]});
+  /* measured against the screen, not the section, so a section much taller than a short screen still appears */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const seen=e.intersectionRect.height/e.rootBounds.height;
+    if(e.isIntersecting&&seen>.3)e.target.classList.add('in');
+    if(e.isIntersecting&&seen>.5){const i=pgs.indexOf(e.target);dbs.forEach((b,j)=>b.classList.toggle('on',j===i));}}),
+    {root:wk,threshold:Array.from({length:41},(_,i)=>i/40)});
   pgs.forEach(g=>io.observe(g));}
 const ct=document.getElementById('contact');
 const views={home:document.querySelector('main'),work:wk,contact:ct};
 let landEnd=false;
 let tuneX=0,tuneRAF=0;
-const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');cancelAnimationFrame(tuneRAF);tuneX=0;hdr.style.visibility='';views.home.style.visibility='';document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');};
+const swap=v=>{if(v!=='home'){const t=document.getElementById('tune');t.classList.remove('open');cancelAnimationFrame(tuneRAF);tuneX=0;hdr.style.visibility='';views.home.style.visibility='';document.getElementById('tuneOpen').setAttribute('aria-expanded','false');}const w=v==='work',c=v==='contact';wk.hidden=!w;ct.hidden=!c;document.body.classList.toggle('work',w);document.body.classList.toggle('contact',c);shade.classList.toggle('deep',w||c);wk.scrollTop=w&&landEnd?wk.scrollHeight:0;landEnd=false;lastY=0;navX=navT=0;hdr.classList.remove('over');hdr.style.setProperty('--nav-in','1');hin.style.opacity='';hin.style.filter='';hin.classList.remove('gone');
+  /* move focus to the new page, so arrow keys, Page Down and Space scroll it right away */
+  if(cur!==null||w)views[v].focus({preventScroll:true});};
 /* dissolve: a view melts through warped noise (like the painting) as it fades */
 const melt=(v,from,to,dur)=>new Promise(done=>{const parts=[[views[v],'fx-'+v,110],[hdr,'fx-nav',110]];if(v==='work')parts.push([dots,'fx-dots',30]);
   parts.forEach(([,id])=>document.getElementById(id).querySelector('feTurbulence').setAttribute('seed',1+Math.floor(Math.random()*99)));
@@ -521,21 +555,22 @@ const glassIn=()=>{const t0=performance.now();const step=now=>{const k=Math.min(
   glassRAF=k<1?requestAnimationFrame(step):0;};glassRAF=requestAnimationFrame(step);};
 let cur=null,want=null,busy=false;
 const show=async v=>{want=v;if(busy)return;
-  if(cur===null||reduce.matches){cur=v;swap(v);for(const el of [...Object.values(views),hdr,dots]){el.style.opacity='';el.style.filter='';}return;}
+  if(cur===null||reduce.matches){swap(v);cur=v;for(const el of [...Object.values(views),hdr,dots]){el.style.opacity='';el.style.filter='';}return;}
   busy=true;
   while(want!==cur){const next=want;
-    glassOff();hdr.classList.remove('over');const f0=cur==='home'?(cancelAnimationFrame(tuneRAF),tuneX):0;await melt(cur,f0,1,750*(1-f0)+1);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,1150);repaint(views[next]);needsRepaint=next==='work';}
+    glassOff();hdr.classList.remove('over');const f0=cur==='home'?(cancelAnimationFrame(tuneRAF),tuneX):0;await melt(cur,f0,1,615*(1-f0)+1);swap(next);views[next].style.opacity=0;if(next==='work')dots.style.opacity=0;cur=next;await melt(next,1,0,945);repaint(views[next]);needsRepaint=next==='work';}
   glassIn();
   busy=false;};
+/* each page gets its own history entry, so the browser's Back button returns to the previous page */
+const visit=v=>{const h='#'+(v==='work'?'experience':v);if(v===want||h===location.hash)return;try{history.pushState(null,'',h);}catch(err){}};
 const route=()=>{const h=location.hash;show(h==='#experience'||h==='#work'?'work':h==='#contact'?'contact':'home');};
-document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.view;show(v);
-  try{history.replaceState(null,'','#'+(v==='work'?'experience':v));}catch(err){}}));
+document.querySelectorAll('[data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.view;visit(v);show(v);}));
 addEventListener('hashchange',route);route();
 /* page flow: Home -> Experience -> Contact, in a line, both ways (no loop).
    Scrolling or swiping past the bottom of a page goes to the next one; past the top goes back one.
    A gesture only counts if it starts once the page has settled at that edge, so scroll momentum
    never flings you through a page. On Home, swipes paint, so only the wheel and keys move on from there. */
-{const order=['home','work','contact'],hashOf={home:'#home',work:'#experience',contact:'#contact'};
+{const order=['home','work','contact'];
  const box={home:null,work:wk,contact:ct};let lastScroll=0,readyAt=0;
  const mk=(cls,label,svg)=>{const b=document.createElement('button');b.type='button';b.className='arr '+cls;b.setAttribute('aria-label',label);b.innerHTML=svg;return b;};
  const upA=mk('up','Back to home','<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M3 7.5 6 4.5 9 7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'),dnA=mk('dn','On to contact','<svg aria-hidden="true" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');dots.prepend(upA);dots.append(dnA);
@@ -554,7 +589,7 @@ addEventListener('hashchange',route);route();
    if(cur==='contact'&&typing())return false;
    return !busy&&i>=0&&i<order.length&&now>readyAt&&now-lastScroll>450&&atEdge(dir);};
  const go=(dir,force)=>{if(!(force?!busy:ready(dir)))return;const v=order[order.indexOf(cur)+dir];
-   landEnd=dir<0;readyAt=performance.now()+2100;show(v);try{history.replaceState(null,'',hashOf[v]);}catch(err){}};
+   landEnd=dir<0;readyAt=performance.now()+1750;visit(v);show(v);};
  upA.addEventListener('click',()=>go(-1,true));dnA.addEventListener('click',()=>go(1,true));
  new MutationObserver(()=>requestAnimationFrame(arrows)).observe(document.body,{attributes:true,attributeFilter:['class']});
  arrows();
@@ -592,6 +627,9 @@ cf.addEventListener('submit',e=>{e.preventDefault();
   if(!name||!msg){cfs.textContent='Please add your name and a message.';return;}
   location.href='mailto:'+to+'?subject='+encodeURIComponent('Hello from '+name+' via cascio.github.io')+'&body='+encodeURIComponent(msg+'\n\n— '+name);
   cfs.textContent='Opening your email app… If nothing opens, write to '+to+'.';});
+document.getElementById('cf-copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(to);cfs.textContent='Copied '+to;}
+  catch(err){cfs.textContent='Copying is blocked here. My address is '+to;}});
 const out=id=>document.querySelector(`output[for=${id}]`);
 ['speed','warp','scale','light','fold','shimmer','breathe'].forEach(id=>{const el=document.getElementById(id);
   const set=()=>{S[id]=parseFloat(el.value);out(id).textContent=S[id].toFixed(['light','fold','shimmer','breathe'].includes(id)?2:1);};
